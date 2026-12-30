@@ -182,7 +182,10 @@ fn main() -> Result<()> {
                 _ => {
                     let candidates = ContentCurator::find_viral_candidates(&tr, 15.0, 50.0, 1);
                     if let Some(best) = candidates.first() {
-                        println!("  Auto-Curated Top Viral Highlight (Score: {:.1}/100):", best.virality_score);
+                        println!(
+                            "  Auto-Curated Top Viral Highlight (Score: {:.1}/100):",
+                            best.virality_score
+                        );
                         println!("    Hook: \"{}\"", best.hook_text);
                         (best.start_time, best.end_time)
                     } else {
@@ -191,14 +194,23 @@ fn main() -> Result<()> {
                 }
             };
 
-            println!("  Clip Range: {:.2}s -> {:.2}s ({:.1}s duration)", clip_start, clip_end, clip_end - clip_start);
+            println!(
+                "  Clip Range: {:.2}s -> {:.2}s ({:.1}s duration)",
+                clip_start,
+                clip_end,
+                clip_end - clip_start
+            );
 
             // Generate temporary .ass subtitle
             let style = SubtitleStyle::default();
-            let ass_content = SubtitleEngine::generate_karaoke_ass(&tr, clip_start, clip_end, &style, 4);
+            let ass_content =
+                SubtitleEngine::generate_karaoke_ass(&tr, clip_start, clip_end, &style, 4);
             let ass_path = output.with_extension("ass");
             fs::write(&ass_path, ass_content)?;
-            println!("  ✓ Generated kinetic karaoke subtitles: {}", ass_path.display());
+            println!(
+                "  ✓ Generated kinetic karaoke subtitles: {}",
+                ass_path.display()
+            );
 
             // 9:16 center crop
             let crop = FramingEngine::calculate_9_16_crop(1920, 1080, 960.0);
@@ -250,7 +262,14 @@ fn main() -> Result<()> {
             println!("\n  🔥 Top Viral Highlights ({})", candidates.len());
             println!("  ──────────────────────────────────────────");
             for (i, c) in candidates.iter().enumerate() {
-                println!("  [{}] Score: {:.1}/100 | {:.2}s -> {:.2}s ({:.1}s)", i + 1, c.virality_score, c.start_time, c.end_time, c.duration);
+                println!(
+                    "  [{}] Score: {:.1}/100 | {:.2}s -> {:.2}s ({:.1}s)",
+                    i + 1,
+                    c.virality_score,
+                    c.start_time,
+                    c.end_time,
+                    c.duration
+                );
                 println!("      Hook: \"{}\"", c.hook_text);
                 println!("      Reason: {}", c.reason);
                 println!();
@@ -268,16 +287,26 @@ fn main() -> Result<()> {
             let style = SubtitleStyle::default();
             let ass = SubtitleEngine::generate_karaoke_ass(&tr, start, end, &style, words_per_line);
             fs::write(&output, ass)?;
-            println!("  ✓ Wrote kinetic karaoke subtitles to: {}", output.display());
+            println!(
+                "  ✓ Wrote kinetic karaoke subtitles to: {}",
+                output.display()
+            );
         }
 
-        Commands::Frame { width, height, face_x } => {
+        Commands::Frame {
+            width,
+            height,
+            face_x,
+        } => {
             let crop = FramingEngine::calculate_9_16_crop(width, height, face_x);
             println!("\n  📐 9:16 Smart Auto-Framing Calculation");
             println!("  ──────────────────────────────────────────");
             println!("  Source:       {}x{}", width, height);
             println!("  Face Center:  {:.1}", face_x);
-            println!("  Crop Window:  {}x{} at ({}, {})", crop.width, crop.height, crop.x, crop.y);
+            println!(
+                "  Crop Window:  {}x{} at ({}, {})",
+                crop.width, crop.height, crop.x, crop.y
+            );
             println!("  FFmpeg Filter: {}", crop.to_ffmpeg_crop());
         }
 

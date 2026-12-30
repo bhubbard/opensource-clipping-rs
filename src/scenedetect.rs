@@ -1,10 +1,32 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+mod serde_bins_64 {
+    use super::*;
+
+    pub fn serialize<S>(bins: &[f32; 64], serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        bins.as_slice().serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<[f32; 64], D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let vec = Vec::<f32>::deserialize(deserializer)?;
+        vec.try_into().map_err(|v: Vec<f32>| {
+            serde::de::Error::invalid_length(v.len(), &"an array of 64 f32 values")
+        })
+    }
+}
 
 /// 64-bin normalized RGB/HSV color histogram for ultra-fast shot boundary detection (`PySceneDetect` parity)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FrameHistogram {
     pub frame_idx: usize,
     pub timestamp_sec: f64,
+    #[serde(with = "serde_bins_64")]
     pub bins: [f32; 64],
     pub mean_luma: f32,
 }
@@ -158,13 +180,18 @@ impl SceneDetector {
     }
 
     /// Threshold fade-in / fade-out detector (`PySceneDetect` `ThresholdDetector` parity)
-    pub fn detect_luma_fades(histograms: &[FrameHistogram], black_threshold: f32) -> Vec<SceneBoundary> {
+    pub fn detect_luma_fades(
+        histograms: &[FrameHistogram],
+        black_threshold: f32,
+    ) -> Vec<SceneBoundary> {
         let mut fades = Vec::new();
         for pair in histograms.windows(2) {
             let prev = &pair[0];
             let curr = &pair[1];
-            let crossed_into_black = prev.mean_luma >= black_threshold && curr.mean_luma < black_threshold;
-            let crossed_out_of_black = prev.mean_luma < black_threshold && curr.mean_luma >= black_threshold;
+            let crossed_into_black =
+                prev.mean_luma >= black_threshold && curr.mean_luma < black_threshold;
+            let crossed_out_of_black =
+                prev.mean_luma < black_threshold && curr.mean_luma >= black_threshold;
 
             if crossed_into_black || crossed_out_of_black {
                 fades.push(SceneBoundary {

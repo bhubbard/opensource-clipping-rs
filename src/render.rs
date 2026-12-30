@@ -35,6 +35,29 @@ impl Default for RenderClipOptions {
     }
 }
 
+/// Escapes a path or value for FFmpeg `-vf` filter arguments (e.g. `subtitles=...`).
+///
+/// Mirrors upstream PR #17: on Windows, backslashes are normalized to `/` and `:` is
+/// double-escaped (`\\:`) so FFmpeg's filtergraph and filter-option parsers both see
+/// a literal drive-letter colon. On POSIX, `\`, `:`, and `'` are single-escaped.
+pub fn escape_ffmpeg_filter_value(value: &str) -> String {
+    escape_ffmpeg_filter_value_for_os(value, cfg!(windows))
+}
+
+fn escape_ffmpeg_filter_value_for_os(value: &str, is_windows: bool) -> String {
+    if is_windows {
+        value
+            .replace('\\', "/")
+            .replace(':', "\\\\:")
+            .replace('\'', "\\'")
+    } else {
+        value
+            .replace('\\', "\\\\")
+            .replace(':', "\\:")
+            .replace('\'', "\\'")
+    }
+}
+
 /// Detects available hardware-accelerated video encoder based on platform
 pub fn detect_best_encoder() -> String {
     if cfg!(target_os = "macos") {
@@ -77,12 +100,14 @@ impl RenderPipeline {
         }
 
         // 2. Scale to full 1080x1920
-        video_filters.push("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920".to_string());
+        video_filters.push(
+            "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920".to_string(),
+        );
 
         // 3. Subtitles
         if let Some(ref ass) = opts.ass_subtitles_path {
-            let ass_escaped = ass.to_string_lossy().replace('\\', "/").replace(':', "\\:");
-            video_filters.push(format!("subtitles='{}'", ass_escaped));
+            let ass_escaped = escape_ffmpeg_filter_value(&ass.to_string_lossy());
+            video_filters.push(format!("subtitles={}", ass_escaped));
         }
 
         // 4. Watermark
@@ -115,7 +140,9 @@ impl RenderPipeline {
         // Audio filters (ducking or normalization)
         if opts.bgm_path.is_some() {
             cmd.push("-filter_complex".to_string());
-            cmd.push("[1:a]volume=0.20[bgm];[0:a][bgm]amix=inputs=2:duration=first[outa]".to_string());
+            cmd.push(
+                "[1:a]volume=0.20[bgm];[0:a][bgm]amix=inputs=2:duration=first[outa]".to_string(),
+            );
             cmd.push("-map".to_string());
             cmd.push("0:v".to_string());
             cmd.push("-map".to_string());
@@ -139,9 +166,7 @@ impl RenderPipeline {
             bail!("Empty FFmpeg command");
         }
 
-        let status = Command::new(&cmd[0])
-            .args(&cmd[1..])
-            .status()?;
+        let status = Command::new(&cmd[0]).args(&cmd[1..]).status()?;
 
         if !status.success() {
             bail!("FFmpeg exited with error status: {}", status);
@@ -171,7 +196,20 @@ mod tests {
         let cmd = RenderPipeline::build_ffmpeg_command(&opts).unwrap();
         assert_eq!(cmd[0], "ffmpeg");
         assert!(cmd.iter().any(|c| c.contains("crop=608:1080:656:0")));
-        assert!(cmd.iter().any(|c| c.contains("subtitles='subs.ass'")));
+        assert!(cmd.iter().any(|c| c.contains("subtitles=subs.ass")));
         assert!(cmd.iter().any(|c| c == "+faststart"));
+    }
+
+    #[test]
+    fn test_escape_ffmpeg_filter_value_posix() {
+        let escaped = escape_ffmpeg_filter_value_for_os("/content/out/a:b's.ass", false);
+        assert_eq!(escaped, r"/content/out/a\:b\'s.ass");
+    }
+
+    #[test]
+    fn test_escape_ffmpeg_filter_value_windows() {
+        let escaped =
+            escape_ffmpeg_filter_value_for_os(r"E:\short-clipper\custom_fonts\a's.ass", true);
+        assert_eq!(escaped, r"E\\:/short-clipper/custom_fonts/a\'s.ass");
     }
 }

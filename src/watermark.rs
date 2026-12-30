@@ -50,15 +50,30 @@ impl Watermark {
     /// Build FFmpeg video filter for the watermark
     pub fn to_ffmpeg_filter(&self) -> String {
         let (x_expr, y_expr) = match self.position {
-            WatermarkPosition::TopLeft => (format!("{}", self.margin_x), format!("{}", self.margin_y)),
-            WatermarkPosition::TopRight => (format!("w-text_w-{}", self.margin_x), format!("{}", self.margin_y)),
-            WatermarkPosition::BottomLeft => (format!("{}", self.margin_x), format!("h-text_h-{}", self.margin_y)),
-            WatermarkPosition::BottomRight => (format!("w-text_w-{}", self.margin_x), format!("h-text_h-{}", self.margin_y)),
+            WatermarkPosition::TopLeft => {
+                (format!("{}", self.margin_x), format!("{}", self.margin_y))
+            }
+            WatermarkPosition::TopRight => (
+                format!("w-text_w-{}", self.margin_x),
+                format!("{}", self.margin_y),
+            ),
+            WatermarkPosition::BottomLeft => (
+                format!("{}", self.margin_x),
+                format!("h-text_h-{}", self.margin_y),
+            ),
+            WatermarkPosition::BottomRight => (
+                format!("w-text_w-{}", self.margin_x),
+                format!("h-text_h-{}", self.margin_y),
+            ),
             WatermarkPosition::Center => ("(w-text_w)/2".to_string(), "(h-text_h)/2".to_string()),
         };
 
         match &self.kind {
-            WatermarkKind::Text { text, font_size, font_color } => {
+            WatermarkKind::Text {
+                text,
+                font_size,
+                font_color,
+            } => {
                 let safe_text = text.replace('\'', "\\'").replace(':', "\\:");
                 format!(
                     "drawtext=text='{}':fontsize={}:fontcolor={}@{:.2}:x={}:y={}",
@@ -68,10 +83,21 @@ impl Watermark {
             WatermarkKind::Image { .. } => {
                 // Overlay position
                 let (ox, oy) = match self.position {
-                    WatermarkPosition::TopLeft => (format!("{}", self.margin_x), format!("{}", self.margin_y)),
-                    WatermarkPosition::TopRight => (format!("W-w-{}", self.margin_x), format!("{}", self.margin_y)),
-                    WatermarkPosition::BottomLeft => (format!("{}", self.margin_x), format!("H-h-{}", self.margin_y)),
-                    WatermarkPosition::BottomRight => (format!("W-w-{}", self.margin_x), format!("H-h-{}", self.margin_y)),
+                    WatermarkPosition::TopLeft => {
+                        (format!("{}", self.margin_x), format!("{}", self.margin_y))
+                    }
+                    WatermarkPosition::TopRight => (
+                        format!("W-w-{}", self.margin_x),
+                        format!("{}", self.margin_y),
+                    ),
+                    WatermarkPosition::BottomLeft => (
+                        format!("{}", self.margin_x),
+                        format!("H-h-{}", self.margin_y),
+                    ),
+                    WatermarkPosition::BottomRight => (
+                        format!("W-w-{}", self.margin_x),
+                        format!("H-h-{}", self.margin_y),
+                    ),
                     WatermarkPosition::Center => ("(W-w)/2".to_string(), "(H-h)/2".to_string()),
                 };
                 format!("overlay=x={}:y={}", ox, oy)

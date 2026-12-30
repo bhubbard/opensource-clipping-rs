@@ -15,7 +15,11 @@ impl MetadataGenerator {
     /// Generates high-converting cross-platform titles, descriptions, and tags from the hook text.
     pub fn generate(hook_text: &str, raw_topic: &str) -> SocialMetadata {
         let clean_hook = hook_text.trim();
-        let topic = if raw_topic.is_empty() { "Viral" } else { raw_topic.trim() };
+        let topic = if raw_topic.is_empty() {
+            "Viral"
+        } else {
+            raw_topic.trim()
+        };
 
         // 1. YouTube Shorts title: Punchy, under 60 chars with #shorts
         let yt_title = if clean_hook.len() > 50 {
@@ -71,7 +75,8 @@ mod tests {
 
     #[test]
     fn test_metadata_generation() {
-        let meta = MetadataGenerator::generate("Did you know the secret mistake with money?", "Finance");
+        let meta =
+            MetadataGenerator::generate("Did you know the secret mistake with money?", "Finance");
         assert!(meta.youtube_title.contains("#shorts"));
         assert!(meta.youtube_tags.contains(&"finance".to_string()));
         assert!(meta.tiktok_caption.contains("#fyp"));

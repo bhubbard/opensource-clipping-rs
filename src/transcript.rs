@@ -133,8 +133,16 @@ impl Transcript {
                 continue;
             }
 
-            let time_line = if lines[0].contains("-->") { lines[0] } else { lines[1] };
-            let text_lines = if lines[0].contains("-->") { &lines[1..] } else { &lines[2..] };
+            let time_line = if lines[0].contains("-->") {
+                lines[0]
+            } else {
+                lines[1]
+            };
+            let text_lines = if lines[0].contains("-->") {
+                &lines[1..]
+            } else {
+                &lines[2..]
+            };
 
             if let Some((start_s, end_s)) = time_line.split_once("-->") {
                 let start = parse_srt_timestamp(start_s.trim())?;
@@ -145,7 +153,11 @@ impl Transcript {
                 let raw_words: Vec<&str> = text.split_whitespace().collect();
                 let word_count = raw_words.len();
                 let seg_dur = end - start;
-                let word_dur = if word_count > 0 { seg_dur / word_count as f64 } else { 0.0 };
+                let word_dur = if word_count > 0 {
+                    seg_dur / word_count as f64
+                } else {
+                    0.0
+                };
 
                 let words = raw_words
                     .into_iter()

@@ -54,7 +54,10 @@ fn test_upstream_srt_ingest_and_time_slicing() {
     // Slice only the middle climax
     let sliced = tr.slice_by_time(10.0, 35.0);
     assert_eq!(sliced.segments.len(), 1);
-    assert_eq!(sliced.segments[0].text, "The secret to success is momentum.");
+    assert_eq!(
+        sliced.segments[0].text,
+        "The secret to success is momentum."
+    );
     assert_eq!(sliced.segments[0].start, 15.0);
     assert_eq!(sliced.segments[0].end, 30.0);
 }
@@ -314,7 +317,7 @@ fn test_upstream_ffmpeg_render_pipeline() {
     assert!(cmd.iter().any(|c| c == "-to"));
     assert!(cmd.iter().any(|c| c == "30.000"));
     assert!(cmd.iter().any(|c| c.contains("crop=608:1080:656:0")));
-    assert!(cmd.iter().any(|c| c.contains("subtitles='subtitles.ass'")));
+    assert!(cmd.iter().any(|c| c.contains("subtitles=subtitles.ass")));
     assert!(cmd.iter().any(|c| c.contains("drawtext=text='@calljacob'")));
 }
 
@@ -332,7 +335,8 @@ fn test_upstream_scenedetect_and_matchcut_similarity() {
     assert!(h_a1.cosine_similarity(&h_a2) > 0.99);
     assert!(h_a1.cosine_similarity(&h_b1) < 0.25);
 
-    let cuts = SceneDetector::detect_content_cuts(&[h_a1, h_a2, h_b1.clone(), h_blk.clone()], 30.0, 1);
+    let cuts =
+        SceneDetector::detect_content_cuts(&[h_a1, h_a2, h_b1.clone(), h_blk.clone()], 30.0, 1);
     assert!(!cuts.is_empty());
 
     let fades = SceneDetector::detect_luma_fades(&[h_b1, h_blk], 12.0);

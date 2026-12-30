@@ -7,6 +7,7 @@
 pub mod audio_ducking;
 pub mod curator;
 pub mod framing;
+pub mod gaming_split;
 pub mod metadata;
 pub mod render;
 pub mod scenedetect;
@@ -19,8 +20,14 @@ pub mod watermark;
 pub use audio_ducking::{AudioDuckingConfig, AudioDuckingEngine};
 pub use curator::{ContentCurator, ViralCandidate};
 pub use framing::{BoundingBox, CropWindow, FaceTrackerSmoother, FramingEngine};
+pub use gaming_split::{
+    plan_gaming_split, side_windows, stable_facecam, FaceSample, GamingSplitConfig,
+    GamingSplitLayout, Rect,
+};
 pub use metadata::{MetadataGenerator, SocialMetadata};
-pub use render::{detect_best_encoder, RenderClipOptions, RenderPipeline};
+pub use render::{
+    detect_best_encoder, escape_ffmpeg_filter_value, RenderClipOptions, RenderPipeline,
+};
 pub use scenedetect::{FrameHistogram, SceneBoundary, SceneDetector};
 pub use story::{StoryClipPlan, StoryEngine};
 pub use subtitles::{SubtitleEngine, SubtitleStyle};

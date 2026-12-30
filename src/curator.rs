@@ -43,8 +43,22 @@ impl ContentCurator {
 
         // 2. Curiosity & power words
         let power_words = [
-            "secret", "insane", "crazy", "never", "always", "mistake", "truth", "unbelievable",
-            "warning", "money", "rich", "stop", "hack", "trick", "shocking", "millionaire",
+            "secret",
+            "insane",
+            "crazy",
+            "never",
+            "always",
+            "mistake",
+            "truth",
+            "unbelievable",
+            "warning",
+            "money",
+            "rich",
+            "stop",
+            "hack",
+            "trick",
+            "shocking",
+            "millionaire",
         ];
 
         let matched_power_words = power_words.iter().filter(|&&pw| lower.contains(pw)).count();

@@ -11,7 +11,7 @@ pub struct SubtitleStyle {
     pub back_color: String,      // Shadow/Box color
     pub outline_width: f64,
     pub shadow_depth: f64,
-    pub alignment: u32,          // 2 = bottom-center, 5 = center
+    pub alignment: u32, // 2 = bottom-center, 5 = center
     pub margin_v: u32,
 }
 
@@ -20,14 +20,14 @@ impl Default for SubtitleStyle {
         Self {
             font_name: "Montserrat ExtraBold".to_string(),
             font_size: 72,
-            primary_color: "&H00FFFFFF&".to_string(),   // White
+            primary_color: "&H00FFFFFF&".to_string(), // White
             highlight_color: "&H0000E6FF&".to_string(), // Vivid Golden Yellow
-            outline_color: "&H00000000&".to_string(),   // Black outline
-            back_color: "&H80000000&".to_string(),      // Semi-transparent black shadow
+            outline_color: "&H00000000&".to_string(), // Black outline
+            back_color: "&H80000000&".to_string(),    // Semi-transparent black shadow
             outline_width: 4.5,
             shadow_depth: 3.0,
-            alignment: 2,                               // Bottom center
-            margin_v: 240,                              // Raised up for TikTok UI bar
+            alignment: 2,  // Bottom center
+            margin_v: 240, // Raised up for TikTok UI bar
         }
     }
 }
@@ -86,7 +86,9 @@ impl SubtitleEngine {
 
         // 3. Events
         ass.push_str("[Events]\n");
-        ass.push_str("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n");
+        ass.push_str(
+            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n",
+        );
 
         // Extract words within clip window and offset by clip_start
         let mut words: Vec<WordTiming> = Vec::new();
